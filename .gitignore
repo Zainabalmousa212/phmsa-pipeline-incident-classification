@@ -1,0 +1,22 @@
+# Python and notebook caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local environments and credentials
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Generated model cache and public base weights
+.work/
+.cache/
+models/base_minilm/.cache/
+models/base_minilm/model.safetensors
+
+# Operating system files
+.DS_Store
+Thumbs.db

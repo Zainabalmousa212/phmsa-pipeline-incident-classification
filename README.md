@@ -1,8 +1,8 @@
 # Pipeline Incident Cause Classification Using NLP
 
-**ARTI 404 – Natural Language Processing | Section A02 | Group 6**  
+**ARTI 404 – Natural Language Processing | Section FA02 | Group 6**  
 Imam Abdulrahman Bin Faisal University · Academic Year 2026–2027  
-Instructor: Hayat Alfagham 
+Instructor: Hayat Alfagham
 
 ## Team Members
 
@@ -101,7 +101,7 @@ This training-defined vocabulary proxy is exploratory; differing class compositi
 │   ├── test.csv
 │   └── data_info.json
 ├── models/
-│   ├── base_minilm/        # public tokenizer, configuration, license
+│   ├── base_minilm/        # tokenizer, configuration, license; base weights download on demand
 │   ├── tfidf/              # fitted model.joblib
 │   └── minilm/             # adapted last layer and fitted classifier
 └── results/
@@ -114,16 +114,41 @@ This training-defined vocabulary proxy is exploratory; differing class compositi
     └── run_info.json
 ```
 
+## Quick Start
+
+Use Python 3.11 or newer. Clone this repository, then install the project and notebook dependencies:
+
+```bash
+git clone https://github.com/Zainabalmousa212/phmsa-pipeline-incident-classification.git
+cd phmsa-pipeline-incident-classification
+python -m venv .venv
+# Linux / macOS
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install jupyterlab
+jupyter lab PHMSA_Project.ipynb
+```
+
+Keep `RUN_TRAINING = False` to use the submitted models. The first MiniLM prediction downloads the pinned public base weights (about 91 MB); the trained TF-IDF model and MiniLM adaptation are included.
+
+A command-line prediction is also available:
+
+```bash
+python pipeline.py predict --method tfidf --text "A contractor struck the buried pipeline with an excavator."
+python pipeline.py predict --method minilm --text "A contractor struck the buried pipeline with an excavator."
+```
+
 ## Running the Notebook
 
 ### Kaggle (recommended)
 
 1. Download the repository and extract it. Upload the project folder as a Kaggle Dataset and attach that dataset to a notebook using **Add Input**.
 2. Open `PHMSA_Project.ipynb`. Use a fresh session and attach only the intended project version to avoid stale copied files.
-3. Enable Internet for missing dependencies and the first public MiniLM weight download. A GPU is recommended; keep Kaggle's existing CUDA-enabled PyTorch installation.
+3. Enable Internet for missing dependencies and, if needed, the public MiniLM weight download. A GPU is recommended; keep Kaggle's existing CUDA-enabled PyTorch installation.
 4. Keep `RUN_TRAINING = False` (default) to reproduce the submitted run with the saved model artifacts. Run all cells in order.
 
-Set `RUN_TRAINING = True` explicitly only if you intend to retrain both methods. Retraining may produce different results. The public base encoder weight file is omitted from the compact GitHub package; `ensure_base_weights()` retrieves it from a pinned Hugging Face revision and verifies its SHA-256 before use.
+Set `RUN_TRAINING = True` explicitly only if you intend to retrain both methods. Retraining may produce different results. The submission ZIP includes the public base encoder weight file. If it is absent in a compact GitHub download, `ensure_base_weights()` retrieves it from a pinned Hugging Face revision and verifies its SHA-256 before use.
 
 ### Local Jupyter
 
@@ -133,7 +158,7 @@ Install dependencies from the repository directory:
 pip install -r requirements.txt
 ```
 
-Open `PHMSA_Project.ipynb` from that directory and run cells in order. Internet access is required for missing packages and the first download of the public encoder weights.
+Open `PHMSA_Project.ipynb` from that directory and run cells in order. Internet access is required for missing packages and for downloading the public encoder weights if they are absent.
 
 ## New Narrative Prediction
 
@@ -150,11 +175,15 @@ Six synthetic demonstration narratives, spanning all six categories and three il
 - An exploratory external evaluation was previously executed and is archived separately; it is not included in the submitted comparison. The final scope is the historical PHMSA benchmark.
 - Cause categories are imbalanced, technical vocabulary overlaps, and explicit cause wording can simplify some predictions. Some reports lack decisive causal detail.
 - Training–validation gaps remain. Probability scores are not calibrated.
-- The recorded Kaggle outputs used the saved GPU-trained artifacts. The repackaged repository was checked against the archived hashes and predictions; a new end-to-end execution after packaging is still required to confirm fresh-session reproducibility of the compact GitHub version.
+- The recorded Kaggle outputs used the saved GPU-trained artifacts. Artifact checksums were verified against the submitted run. The saved TF-IDF model was rerun on all three partitions and reproduced every recorded prediction (5,569 reports). A fresh end-to-end MiniLM execution of the compact GitHub version has not been performed.
 
 ## Conclusion
 
 TF-IDF with Logistic Regression performs better on the evaluated historical benchmark, including the shared-vocabulary subset. MiniLM exhibits smaller training–validation performance gaps but lower observed classification performance. Future work could investigate domain-adapted representations and a genuinely independent evaluation cohort.
+
+## Project Provenance
+
+This repository publishes the final Group 6 submission package, `Group6_Project-1.zip`, with the original team credits preserved. The original team repository is [alreemoeed/PHMSA-Pipeline-Incident-Cause-Classification](https://github.com/alreemoeed/PHMSA-Pipeline-Incident-Cause-Classification). The project code, dataset partitions, trained artifacts and recorded results are retained from that submission. Packaging additions provide this README quick start and ignore generated environment/cache files. The public base encoder is downloaded on demand through the existing pinned-revision and checksum checks.
 
 ## Sources and Acknowledgments
 
@@ -164,3 +193,4 @@ TF-IDF with Logistic Regression performs better on the evaluated historical benc
 - [PyTorch](https://pytorch.org/docs/stable/)
 - [Hugging Face Transformers](https://huggingface.co/docs/transformers/)
 
+The team is responsible for reviewing the work and documenting individual contributions. Public data, pretrained weights and open-source libraries are acknowledged; the public model license is supplied with the tokenizer and configuration.
